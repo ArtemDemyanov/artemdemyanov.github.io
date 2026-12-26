@@ -538,6 +538,7 @@ iframe {
 @media(max-width:349px){header .primary span{display:none}.bar{gap:3px}.bar button,.bar a{min-width:24px;padding:4px}.bar #flow{max-width:60px}.label{max-width:63%}}
 
 #profile[hidden]{display:none}
+.bar button:disabled{opacity:.55;cursor:progress;pointer-events:none}
 #profile.attention{color:#ffb36b}
 @media(max-width:600px){.bar #profile{padding:4px;min-width:30px}.bar #flow{font-size:11px}.bar .spacer{display:none}.bar #name{flex:1;min-width:0}.bar #exit,.bar #prev,.bar #next,.bar #open{padding:4px;min-width:27px}}
 @media(max-width:379px){.bar #flow{font-size:0;width:30px;padding:3px}.bar #flow:after{font-size:14px;content:"⚙"}}

@@ -100,7 +100,9 @@ function start(i, opener) {
 function show(i) {
   const profile=$("#profile")
   profile.hidden=location.hostname!=="artemdemyanov.github.io"
-  profile.title="Профиль проекта"
+  profile.disabled=!profile.hidden
+  $("#flow").disabled=!profile.hidden
+  profile.title=profile.disabled?"Сайт загружается":"Профиль проекта"
   profile.classList.remove("attention")
   current = (i + order.length) % order.length;
   let p = order[current],
@@ -151,5 +153,7 @@ $("#profile").onclick=()=>$("#frame iframe")?.contentWindow.postMessage("portfol
 window.addEventListener("message",e=>{
   if(e.origin!==location.origin||e.source!==$("#frame iframe")?.contentWindow||e.data?.kind!=="portfolio:sync")return
   const p=$("#profile")
+  p.disabled=false
+  $("#flow").disabled=false
   p.title="Профиль · "+e.data.title;p.setAttribute("aria-label",p.title);p.classList.toggle("attention",!!e.data.error)
 })
