@@ -1,0 +1,52 @@
+{
+  "name": "Kite · Отчёт по задачам",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "portfolio-06-kite",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "1613d5b5-87ae-496c-92b3-07ecf7e43dca",
+      "webhookId": "fa713a1a-7955-45b9-960d-429bba46b375",
+      "name": "Событие",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function processEvent(input) {\n if (!input || input.project !== '06-kite' || input.event !== 'task' ||\n     !Number.isSafeInteger(input.value) || input.value < 0 || input.value > 1000000000 ||\n     typeof input.at !== 'string' || !Number.isFinite(Date.parse(input.at))) {\n   return {ok:false, error:'Проверь проект, тип события, дату и целое значение от 0 до 1000000000.'}\n }\n const v=input.value\n return {ok:true,project:input.project,event:input.event,at:new Date(input.at).toISOString(),\n value:v,unit:'Завершено задач',status:v>=5?\"Цель достигнута\":\"В работе\",metric:'До цели в 5 задач',result:Math.max(0,5-v)}\n}\nreturn $input.all().map(item => ({json:processEvent(item.json.body)}))"
+      },
+      "id": "ccc23723-56c5-4a88-a0db-66acd015b31d",
+      "name": "Отчёт по задачам",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Событие": {
+      "main": [
+        [
+          {
+            "node": "Отчёт по задачам",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

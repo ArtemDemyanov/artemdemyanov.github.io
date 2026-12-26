@@ -1,0 +1,52 @@
+{
+  "name": "Север · Планирование заезда",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "portfolio-01-sever",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "4142f0ca-df41-4ea7-b651-da068cdb71d9",
+      "webhookId": "a25c9dc1-efbd-4eba-8583-3cc8c1c4c684",
+      "name": "Событие",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function processEvent(input) {\n if (!input || input.project !== '01-sever' || input.event !== 'booking' ||\n     !Number.isSafeInteger(input.value) || input.value < 1 || input.value > 1000000000 ||\n     typeof input.at !== 'string' || !Number.isFinite(Date.parse(input.at))) {\n   return {ok:false, error:'Проверь проект, тип события, дату и целое значение от 1 до 1000000000.'}\n }\n const v=input.value\n return {ok:true,project:input.project,event:input.event,at:new Date(input.at).toISOString(),\n value:v,unit:'Стоимость отдыха, ₽',status:v>=25000?\"Расширенный пакет\":\"Стандартный пакет\",metric:'Остаток к оплате, ₽',result:v-Math.round(v*.2)}\n}\nreturn $input.all().map(item => ({json:processEvent(item.json.body)}))"
+      },
+      "id": "3e9deed4-9021-4178-b750-2fae9d8e7c76",
+      "name": "Планирование заезда",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Событие": {
+      "main": [
+        [
+          {
+            "node": "Планирование заезда",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

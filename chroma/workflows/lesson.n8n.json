@@ -1,0 +1,52 @@
+{
+  "name": "Хрома · Прогресс курса",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "portfolio-09-chroma",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "5d781c7c-5e0b-49df-b70f-fa8eb50baa6b",
+      "webhookId": "09052635-b7fe-43c3-96e7-73e001860bfd",
+      "name": "Событие",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function processEvent(input) {\n if (!input || input.project !== '09-chroma' || input.event !== 'lesson' ||\n     !Number.isSafeInteger(input.value) || input.value < 0 || input.value > 4 ||\n     typeof input.at !== 'string' || !Number.isFinite(Date.parse(input.at))) {\n   return {ok:false, error:'Проверь проект, тип события, дату и целое значение от 0 до 4.'}\n }\n const v=input.value\n return {ok:true,project:input.project,event:input.event,at:new Date(input.at).toISOString(),\n value:v,unit:'Пройдено уроков',status:v===4?\"Курс завершён\":\"Продолжить обучение\",metric:'Выполнено, %',result:v*25}\n}\nreturn $input.all().map(item => ({json:processEvent(item.json.body)}))"
+      },
+      "id": "6331f695-c587-42fb-9e60-c81fb07ceeef",
+      "name": "Прогресс курса",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Событие": {
+      "main": [
+        [
+          {
+            "node": "Прогресс курса",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

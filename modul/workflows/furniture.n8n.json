@@ -1,0 +1,52 @@
+{
+  "name": "MODUL · Расчёт изготовления",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "portfolio-10-modul",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "f95ae584-4e13-44bf-93e2-0a9b40f33a11",
+      "webhookId": "b83f345c-f051-4acf-8d2d-be91995ac4d0",
+      "name": "Событие",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function processEvent(input) {\n if (!input || input.project !== '10-modul' || input.event !== 'furniture' ||\n     !Number.isSafeInteger(input.value) || input.value < 1 || input.value > 1000000000 ||\n     typeof input.at !== 'string' || !Number.isFinite(Date.parse(input.at))) {\n   return {ok:false, error:'Проверь проект, тип события, дату и целое значение от 1 до 1000000000.'}\n }\n const v=input.value\n return {ok:true,project:input.project,event:input.event,at:new Date(input.at).toISOString(),\n value:v,unit:'Итог сметы, ₽',status:v>=40000?\"Расширенная смета\":\"Базовая смета\",metric:'Аванс 30%, ₽',result:Math.round(v*.3)}\n}\nreturn $input.all().map(item => ({json:processEvent(item.json.body)}))"
+      },
+      "id": "dd843f18-70e4-404a-8cad-fe58da7f76a6",
+      "name": "Расчёт изготовления",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Событие": {
+      "main": [
+        [
+          {
+            "node": "Расчёт изготовления",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

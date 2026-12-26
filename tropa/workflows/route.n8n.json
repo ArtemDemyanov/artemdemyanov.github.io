@@ -1,0 +1,52 @@
+{
+  "name": "Тропа · Планирование маршрута",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "portfolio-05-trail",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "61c70f66-e7d7-4f80-a227-2c0dde0fc966",
+      "webhookId": "8cfb4fb9-b45d-4d98-9043-4001e6ee2d56",
+      "name": "Событие",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function processEvent(input) {\n if (!input || input.project !== '05-trail' || input.event !== 'route' ||\n     !Number.isSafeInteger(input.value) || input.value < 1 || input.value > 1000000000 ||\n     typeof input.at !== 'string' || !Number.isFinite(Date.parse(input.at))) {\n   return {ok:false, error:'Проверь проект, тип события, дату и целое значение от 1 до 1000000000.'}\n }\n const v=input.value\n return {ok:true,project:input.project,event:input.event,at:new Date(input.at).toISOString(),\n value:v,unit:'Длина маршрута, м',status:v>=15000?\"Длинная дистанция\":\"Короткая дистанция\",metric:'Отрезков по 2 км, включая неполный',result:Math.ceil(v/2000)}\n}\nreturn $input.all().map(item => ({json:processEvent(item.json.body)}))"
+      },
+      "id": "122e5617-baa8-4fa8-9c33-a98719a1bcbb",
+      "name": "Планирование маршрута",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Событие": {
+      "main": [
+        [
+          {
+            "node": "Планирование маршрута",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

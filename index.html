@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru" data-release>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Артём Демьянов — веб-портфолио / 10 проектов</title>
+    <link rel="canonical" href="https://artemdemyanov.github.io/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Артём Демьянов · Портфолио">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:site_name" content="Артём Демьянов · Веб-портфолио">
+    <meta property="og:description" content="Десять интерактивных концептов. Открой сайт, собери 3D-модель, создай постер или выбери места в кинозале.">
+    <meta property="og:url" content="https://artemdemyanov.github.io/">
+    <meta property="og:image" content="https://artemdemyanov.github.io/gallery/portfolio.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Артём Демьянов · Портфолио">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://artemdemyanov.github.io/gallery/portfolio.jpg">
+    <meta name="description" content="Десять интерактивных концептов. Открой сайт, собери 3D-модель, создай постер или выбери места в кинозале.">
+    <link rel="icon" href="gallery/mark.svg" />
+    <link rel="stylesheet" href="gallery/index.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="gallery/mark.svg" alt="" width="42" height="42" />Артём<span class="surname">Демьянов</span><span
+          >/</span
+        ><span>Веб-разработка</span>
+      </div>
+      <div class="right"><button class="share-root" aria-label="Поделиться портфолио" title="Поделиться портфолио"></button>
+        <button id="info">Как смотреть</button
+        ><button class="primary" id="start">
+          Начать показ <span>↗</span>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <div class="label"><i></i> ПОРТФОЛИО &nbsp; / &nbsp; 10 КОНЦЕПТОВ</div>
+          <h1>Избранные<br />проекты<span>.</span></h1>
+        </div>
+        <div class="art">
+          <svg viewBox="0 0 400 240" id="pages" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="tools">
+        <nav aria-label="Категории"></nav>
+        <div class="format">
+          <button
+            id="desktop"
+            aria-label="Превью компьютера"
+            title="Компьютер"
+            class="on"
+          >
+            <svg viewBox="0 0 24 24">
+              <rect x="2" y="3" rx="2" width="20" height="14" />
+              <path d="M12 17v4M7 21h10" />
+            </svg></button
+          ><button id="mobile" title="Телефон" aria-label="Превью телефона">
+            <svg viewBox="0 0 24 24">
+              <rect x="6" y="2" rx="2" width="12" height="20" />
+              <path d="M11 18h2" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="grid"></div>
+    </main>
+    <footer><span>Артём Демьянов · 10 концептов</span><a href="#top">Наверх ↑</a></footer>
+    <dialog id="about">
+      <button id="dismiss" aria-label="Закрыть">×</button>
+      <h2>Как смотреть</h2>
+      <p>
+        Открой любую карточку и попробуй выполнить действие из подсказки. В
+        режиме показа переключай проекты кнопками или клавишами ← и →, когда
+        фокус на панели показа.
+      </p>
+      <p>
+        Кнопка «Телефон» сужает рабочую область. Стрелка ↗ открывает сайт
+        отдельно. Esc возвращает в каталог, если фокус на панели.
+      </p>
+      <p>
+        Все десять работ — авторские концепты с вымышленными данными. Иллюстрации для каталога, меню, афиши и путешествий созданы с помощью ИИ. Покупки, брони и билеты
+        сохраняются в браузере. Реальных списаний и отправки заявок нет.
+      </p>
+      <p>
+        Чтобы увидеть пример автоматизации после действия, нажми «Сценарий» на
+        панели или Alt + Shift + W внутри проекта. Каждый файл n8n лежит в папке
+        workflows своего сайта.
+      </p>
+    </dialog>
+    <section id="viewer" hidden>
+      <div class="bar">
+        <button id="exit" aria-label="К проектам">×</button
+        ><button
+          id="prev"
+          title="Предыдущий проект"
+          aria-label="Предыдущий проект"
+        >
+          ←</button
+        ><strong id="name"></strong
+        ><button
+          id="next"
+          title="Следующий проект"
+          aria-label="Следующий проект"
+        >
+          →
+        </button>
+        <div class="spacer"></div>
+        <button id="share-case" title="Ссылка на проект" aria-label="Поделиться проектом"></button><button id="tip" class="on" aria-label="Показать или скрыть подсказку">
+          ?</button
+        ><button id="flow">Сценарий</button><button id="toggle">Телефон</button
+        ><a
+          id="open"
+          target="_blank"
+          rel="noopener"
+          title="Открыть отдельно"
+          aria-label="Открыть отдельно"
+          >↗</a
+        >
+      </div>
+      <div id="prompt"></div>
+      <div id="frame"></div>
+    </section>
+    <div class="copied" role="status" hidden></div><dialog id="copy-dialog"><button class="copy-close" aria-label="Закрыть">×</button><h2>Ссылка</h2><input readonly aria-label="Ссылка"></dialog><script src="gallery/projects.js"></script>
+    <script src="gallery/gallery.js"></script>
+  </body>
+</html>

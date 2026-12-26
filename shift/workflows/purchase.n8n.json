@@ -1,0 +1,52 @@
+{
+  "name": "SHIFT · Программа лояльности",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "portfolio-02-street",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "2bb931bf-6068-41ed-be70-76dc73e637a2",
+      "webhookId": "131dcd9a-54a2-4af5-a78f-7df25fe00e97",
+      "name": "Событие",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function processEvent(input) {\n if (!input || input.project !== '02-street' || input.event !== 'purchase' ||\n     !Number.isSafeInteger(input.value) || input.value < 1 || input.value > 1000000000 ||\n     typeof input.at !== 'string' || !Number.isFinite(Date.parse(input.at))) {\n   return {ok:false, error:'Проверь проект, тип события, дату и целое значение от 1 до 1000000000.'}\n }\n const v=input.value\n return {ok:true,project:input.project,event:input.event,at:new Date(input.at).toISOString(),\n value:v,unit:'Сумма заказа, ₽',status:v>=15000?\"Уровень Plus\":\"Базовый уровень\",metric:'Начислить баллов',result:Math.floor(v*(v>=15000?.05:.02))}\n}\nreturn $input.all().map(item => ({json:processEvent(item.json.body)}))"
+      },
+      "id": "e77fb192-8a74-45e8-b15c-88c5b12941de",
+      "name": "Программа лояльности",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Событие": {
+      "main": [
+        [
+          {
+            "node": "Программа лояльности",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

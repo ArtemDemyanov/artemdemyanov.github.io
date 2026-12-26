@@ -1,0 +1,52 @@
+{
+  "name": "Grain · Проверка разрешения",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "portfolio-07-grain",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "2371ea88-dfe5-4ed6-ae84-bd3916634dc4",
+      "webhookId": "fa891923-4407-4bf6-83ea-445c77a0a921",
+      "name": "Событие",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function processEvent(input) {\n if (!input || input.project !== '07-grain' || input.event !== 'poster' ||\n     !Number.isSafeInteger(input.value) || input.value < 1 || input.value > 1000000000 ||\n     typeof input.at !== 'string' || !Number.isFinite(Date.parse(input.at))) {\n   return {ok:false, error:'Проверь проект, тип события, дату и целое значение от 1 до 1000000000.'}\n }\n const v=input.value\n return {ok:true,project:input.project,event:input.event,at:new Date(input.at).toISOString(),\n value:v,unit:'Ширина файла, пикс.',status:v>=1600?\"Готово к экспорту\":\"Проверить размер\",metric:'Ширина при 300 dpi, мм',result:Math.round(v*25.4/300)}\n}\nreturn $input.all().map(item => ({json:processEvent(item.json.body)}))"
+      },
+      "id": "7fdcf9af-b6f9-469b-aaf1-c9dc6d8ef392",
+      "name": "Проверка разрешения",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Событие": {
+      "main": [
+        [
+          {
+            "node": "Проверка разрешения",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

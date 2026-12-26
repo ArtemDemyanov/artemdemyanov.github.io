@@ -1,0 +1,52 @@
+{
+  "name": "Farina · Очередь кухни",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "portfolio-04-farina",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "a5e1eafb-b5a6-4e8b-93e8-a94881b88baa",
+      "webhookId": "5b9e6e51-9297-451d-b860-2d449c91bccd",
+      "name": "Событие",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function processEvent(input) {\n if (!input || input.project !== '04-farina' || input.event !== 'pickup' ||\n     !Number.isSafeInteger(input.value) || input.value < 1 || input.value > 1000000000 ||\n     typeof input.at !== 'string' || !Number.isFinite(Date.parse(input.at))) {\n   return {ok:false, error:'Проверь проект, тип события, дату и целое значение от 1 до 1000000000.'}\n }\n const v=input.value\n return {ok:true,project:input.project,event:input.event,at:new Date(input.at).toISOString(),\n value:v,unit:'Стоимость блюд, ₽',status:v>=2000?\"Большой заказ\":\"Обычный заказ\",metric:'Сборка, мин',result:15+5*Math.ceil(v/1000)}\n}\nreturn $input.all().map(item => ({json:processEvent(item.json.body)}))"
+      },
+      "id": "b9066607-423a-4719-a0a7-a6b001ed54d2",
+      "name": "Очередь кухни",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Событие": {
+      "main": [
+        [
+          {
+            "node": "Очередь кухни",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

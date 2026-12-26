@@ -1,0 +1,52 @@
+{
+  "name": "Сеанс · Размещение зрителей",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "portfolio-08-svet",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "70ea1e9b-03c9-4932-b3b1-c3651bd01e97",
+      "webhookId": "2d9fcd2f-8b19-4752-94c2-69351234b1e9",
+      "name": "Событие",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function processEvent(input) {\n if (!input || input.project !== '08-svet' || input.event !== 'ticket' ||\n     !Number.isSafeInteger(input.value) || input.value < 1 || input.value > 6 ||\n     typeof input.at !== 'string' || !Number.isFinite(Date.parse(input.at))) {\n   return {ok:false, error:'Проверь проект, тип события, дату и целое значение от 1 до 6.'}\n }\n const v=input.value\n return {ok:true,project:input.project,event:input.event,at:new Date(input.at).toISOString(),\n value:v,unit:'Количество мест',status:v>=4?\"Группа\":\"Индивидуальный визит\",metric:'Печатных листов по два билета',result:Math.ceil(v/2)}\n}\nreturn $input.all().map(item => ({json:processEvent(item.json.body)}))"
+      },
+      "id": "cce30293-db56-49d2-9161-207115833f5b",
+      "name": "Размещение зрителей",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Событие": {
+      "main": [
+        [
+          {
+            "node": "Размещение зрителей",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

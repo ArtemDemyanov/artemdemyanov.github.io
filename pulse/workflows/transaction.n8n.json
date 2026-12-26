@@ -1,0 +1,52 @@
+{
+  "name": "Пульс · Категория движения",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "portfolio-03-pulse",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "bb81f07c-10c2-4a7c-b158-893682be205c",
+      "webhookId": "44819ebd-7f71-4cc7-a14f-6368e4860147",
+      "name": "Событие",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function processEvent(input) {\n if (!input || input.project !== '03-pulse' || input.event !== 'transaction' ||\n     !Number.isSafeInteger(input.value) || input.value < -100000000 || input.value > 1000000000 ||\n     typeof input.at !== 'string' || !Number.isFinite(Date.parse(input.at))) {\n   return {ok:false, error:'Проверь проект, тип события, дату и целое значение от -100000000 до 1000000000.'}\n }\n const v=input.value\n return {ok:true,project:input.project,event:input.event,at:new Date(input.at).toISOString(),\n value:v,unit:'Изменение баланса, ₽',status:v>0?\"Зачисление\":v<0?\"Расход\":\"Без движения\",metric:'Сумма по модулю, ₽',result:Math.abs(v)}\n}\nreturn $input.all().map(item => ({json:processEvent(item.json.body)}))"
+      },
+      "id": "250cc8b0-06ca-4c2a-9537-141e64b70669",
+      "name": "Категория движения",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Событие": {
+      "main": [
+        [
+          {
+            "node": "Категория движения",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
