@@ -210,7 +210,7 @@ function act(a, v) {
     };
     show(
       v ? "Изменить операцию" : "Новая операция",
-      `<form id="op" class="stack"><input type="hidden" name="id" value="${v || ""}">${field("Название", `<input name="name" maxlength="60" required pattern=".*\\S.*" value="${esc(x.name)}" placeholder="Например, обед">`)}${field(
+      `<form id="op" class="stack">${cloud.live?'<small>Демо-профиль в облаке. Вводи только вымышленные операции.</small>':""}<input type="hidden" name="id" value="${v || ""}">${field("Название", `<input name="name" maxlength="60" required pattern=".*\\S.*" value="${esc(x.name)}" placeholder="Например, обед">`)}${field(
         "Категория",
         '<select name="c">' +
           opts(
@@ -284,6 +284,6 @@ function submit(id, f) {
   save(state);
   hide();
   render();
-  toast("Изменения сохранены");
+  toast(cloud.live?"Изменения внесены":"Изменения сохранены");
 }
 render();

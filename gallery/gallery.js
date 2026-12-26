@@ -98,6 +98,10 @@ function start(i, opener) {
   $("#exit").focus();
 }
 function show(i) {
+  const profile=$("#profile")
+  profile.hidden=location.hostname!=="artemdemyanov.github.io"
+  profile.title="Профиль проекта"
+  profile.classList.remove("attention")
   current = (i + order.length) % order.length;
   let p = order[current],
     path = pathFor(p);
@@ -142,3 +146,10 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") show(current - 1);
 });
 draw();
+
+$("#profile").onclick=()=>$("#frame iframe")?.contentWindow.postMessage("portfolio:profile",location.origin)
+window.addEventListener("message",e=>{
+  if(e.origin!==location.origin||e.source!==$("#frame iframe")?.contentWindow||e.data?.kind!=="portfolio:sync")return
+  const p=$("#profile")
+  p.title="Профиль · "+e.data.title;p.setAttribute("aria-label",p.title);p.classList.toggle("attention",!!e.data.error)
+})

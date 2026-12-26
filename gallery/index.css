@@ -536,3 +536,8 @@ iframe {
 @media(max-width:700px){.right{gap:8px}.share-root{width:34px;min-height:34px}.bar #share-case{padding:4px;min-width:30px}.project .action{font-size:14px;margin-bottom:12px}.project-foot{padding-top:5px}.project-foot .features{font-size:13px}.bar #name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#viewer:not([hidden]){height:100dvh}.bar .spacer{min-width:0}.project .line{align-items:center}.bar #flow{font-size:10px;padding:5px}}
 @media(max-width:400px){.right #info{font-size:0}.right #info:after{font-size:14px;content:"?";font-weight:600;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid #cecec7}.right{gap:6px}.primary{padding:10px}.brand{gap:6px}.label{letter-spacing:.06em}.bar #exit,.bar #prev,.bar #next,.bar #open{font-size:16px;min-width:26px;padding:4px}}
 @media(max-width:349px){header .primary span{display:none}.bar{gap:3px}.bar button,.bar a{min-width:24px;padding:4px}.bar #flow{max-width:60px}.label{max-width:63%}}
+
+#profile[hidden]{display:none}
+#profile.attention{color:#ffb36b}
+@media(max-width:600px){.bar #profile{padding:4px;min-width:30px}.bar #flow{font-size:11px}.bar .spacer{display:none}.bar #name{flex:1;min-width:0}.bar #exit,.bar #prev,.bar #next,.bar #open{padding:4px;min-width:27px}}
+@media(max-width:379px){.bar #flow{font-size:0;width:30px;padding:3px}.bar #flow:after{font-size:14px;content:"⚙"}}

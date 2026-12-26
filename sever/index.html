@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="ru">
   <head>
-    <meta charset="utf-8" />
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cigtbbtmdphnqlntzfza.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <title>Север — Отель у озера</title>
@@ -21,7 +22,7 @@
     <meta name="description" content="Для семейного отеля «Север» с тремя домами у озера. Гость выбирает даты и состав компании, видит подходящие дома и полную стоимость отдыха. После бронирования поездку можно добавить в календарь.">
     <meta name="theme-color" content="#354b39" />
     <link rel="icon" href="icon.svg" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=4" />
   </head>
   <body>
 <div class="pf-bar"><a class="pf-back" href="https://artemdemyanov.github.io/"><svg viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>Портфолио</a>
@@ -32,11 +33,12 @@
     <div class="toast" role="status" id="feedback"></div>
     <noscript>Для работы приложения включи JavaScript.</noscript>
     <script src="workflows/rule.js"></script>
-    <script src="ui.js"></script>
-    <script src="app.js"></script>
+    <script src="ui.js?v=4"></script>
+    <script src="cloud.js?v=4"></script>
+    <script src="app.js?v=4"></script>
   <dialog id="portfolio-info" aria-label="О проекте"><button type="button" aria-label="Закрыть описание">×</button>
  <div class="pf-over">Концепт 01 · Север</div><h2>Для семейного отеля «Север» с тремя домами у озера</h2><p>Гость выбирает даты и состав компании, видит подходящие дома и полную стоимость отдыха. После бронирования поездку можно добавить в календарь.</p>
  <p class="pf-credit">Архитектура, интерьеры и пейзажи созданы с помощью ИИ.</p>
- <p class="pf-credit">Демонстрационная работа Артёма Демьянова. Данные остаются в браузере. Внешние заявки и платежи отключены.</p>
- <label>Ссылка на проект<input readonly value="https://artemdemyanov.github.io/sever/"></label></dialog><script src="portfolio.js"></script></body>
+ <p class="pf-credit">Демонстрационная работа Артёма Демьянова. На сайте тестовые данные сохраняются в гостевом профиле. Доступ со второго устройства можно подключить по одноразовому коду. В локальной версии данные остаются на устройстве. Внешние заявки и платежи отключены.</p>
+ <label>Ссылка на проект<input readonly value="https://artemdemyanov.github.io/sever/"></label></dialog><script src="portfolio.js?v=4"></script></body>
 </html>

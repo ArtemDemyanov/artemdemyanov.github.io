@@ -82,7 +82,7 @@ const qty = () => sum(Object.values(state.bag));
 const price = (k) => products[parseInt(k)][2],
   total = () => sum(Object.keys(state.bag), (k) => price(k) * state.bag[k]);
 const stock = (i, s) =>
-  ((i + s) % 6 === 0 ? 0 : 3) - (state.bag[i + "-" + s] || 0);
+  ((i + s) % 6 === 0 ? 0 : 3) - (cloud.inventory()[i+"-"+s]||0) - (state.bag[i + "-" + s] || 0);
 const sizes = range(9).map((i) => i + 37);
 function render() {
   app.innerHTML = `<div class="tape">Бесплатный самовывоз &nbsp; / &nbsp; Москва · Санкт-Петербург</div><header class="spread"><a class="word" href="#">SHIFT</a><nav class="row desk">${btn("cat:0", "Коллекция")}${btn("cat:2", "Для бега")}${btn("help", "Размерная сетка")}</nav><div class="row icons">${ib("orders", "Package", "Мои заказы")}${ib("fav", "Heart", "Избранное", fav ? "liked" : "")}${btn("bag", icon("ShoppingBag") + " " + qty(), "bag")}</div></header>
@@ -126,7 +126,7 @@ function list() {
       .join("") ||
     empty("Моделей пока нет", btn("clear", "Вернуть все модели", "ghost"));
 }
-function act(a, v, w) {
+async function act(a, v, w) {
   let i = +v;
   if (a === "clear" || a === "cat" || a === "fav") {
     fav = a === "fav" && !fav;
@@ -174,7 +174,7 @@ function act(a, v, w) {
             .map(([k, n]) => {
               let [j, s] = k.split("-"),
                 [name, p] = products[j];
-              return `<div class="row cut">${img("run" + p, name, "thumb")}<div class="grow stack"><div class="spread wrap"><b>${name} · ${s}</b>${rub(price(k) * n)}</div><div class="row">${ib("change:" + k + ":-1", n === 1 ? "Trash2" : "Minus", "Уменьшить")}${n}${btn("change:" + k + ":1", icon("Plus"), "ico", n >= 3 ? 'disabled aria-label="Лимит"' : 'aria-label="Увеличить"')}</div></div></div>`;
+              return `<div class="row cut">${img("run" + p, name, "thumb")}<div class="grow stack"><div class="spread wrap"><b>${name} · ${s}</b>${rub(price(k) * n)}</div><div class="row">${ib("change:" + k + ":-1", n === 1 ? "Trash2" : "Minus", "Уменьшить")}${n}${btn("change:" + k + ":1", icon("Plus"), "ico", (n >= 3 || stock(+j,+s)<=0) ? 'disabled aria-label="Лимит"' : 'aria-label="Увеличить"')}</div></div></div>`;
             })
             .join(
               "",
@@ -187,20 +187,22 @@ function act(a, v, w) {
   if (a === "checkout")
     show(
       "Самовывоз",
-      `<form class="stack" id="order">${field("Пункт выдачи", '<select name="city"><option>Москва · Тверская, 7</option><option>Санкт-Петербург · Невский, 30</option></select>')}<p>Забрать с ${dateText(day(1))} по ${dateText(day(3))}. Назовите номер заказа на кассе.</p><div class="notice">Демо магазина. Заказ сохраняется локально, без оплаты и передачи данных.</div><button class="cta">Подтвердить · ${rub(total())}</button>${btn("bag", "Назад")}</form>`,
+      `<form class="stack" id="order">${field("Пункт выдачи", '<select name="city"><option>Москва · Тверская, 7</option><option>Санкт-Петербург · Невский, 30</option></select>')}<p>Возможные даты самовывоза с ${dateText(day(1))} по ${dateText(day(3))}.</p><div class="notice">${cloud.live?'Тестовый заказ. Сервер резервирует товары на один час без списаний и выдачи.':'Демо магазина. Заказ сохраняется локально.'}</div><button class="cta">Подтвердить · ${rub(total())}</button>${btn("bag", "Назад")}</form>`,
     );
+  if (a === "cancelOrder" && cloud.live) return show("Отменить заказ?",'<div class="stack">'+btn("removeOrder:"+v,"Да, отменить","cta")+btn("orders","Назад","ghost")+'</div>')
+  if(a==="removeOrder" && cloud.live){if(await cloud.commit('cancel',{id:v})){render();act('orders')}return}
   if (a === "orders")
     show(
       "Мои заказы",
       state.orders
         .map(
           (o) =>
-            `<div class="stack cut"><h3>№ ${o.id} · ${rub(o.total)}</h3>${o.items.join("<br>")}<small>${o.city} · до ${o.date} · Демо</small></div>`,
+            `<div class="stack cut"><h3>№ ${o.id} · ${rub(o.total)}</h3>${o.items.join("<br>")}<small>${o.city} · до ${o.date} · ${cloud.titleOrder(o)}</small>${cloud.live?btn("cancelOrder:"+o.id,"Отменить заказ","ghost"):""}</div>`,
         )
         .join("") || empty("Заказов ещё нет"),
     );
 }
-function submit(id, f) {
+async function submit(id, f) {
   if (id === "add") {
     let k = f.id + "-" + f.eu;
     if (!f.eu || stock(+f.id, +f.eu) <= 0) return;
@@ -210,6 +212,10 @@ function submit(id, f) {
     act("bag");
   }
   if (id === "order" && qty()) {
+    if(cloud.live){
+      if(!await cloud.commit('place',{city:f.city}))return;
+      emitMetric(state.orders[0].total);render();act("orders");return;
+    }
     state.orders.unshift({
       id: uid(),
       city: f.city,

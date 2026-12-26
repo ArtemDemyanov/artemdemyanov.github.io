@@ -110,6 +110,7 @@ modal.addEventListener("click", (e) => {
   }
 });
 function loadData(defaults) {
+  if (cloud.live) return cloud.start(defaults);
   try {
     return { ...defaults, ...JSON.parse(localStorage.getItem(PROJECT)) };
   } catch {
@@ -117,6 +118,7 @@ function loadData(defaults) {
   }
 }
 function save(state) {
+  if (cloud.live) { cloud.local(state);return true; }
   try {
     localStorage.setItem(PROJECT, JSON.stringify(state));
     return true;
@@ -127,7 +129,7 @@ function save(state) {
     return false;
   }
 }
-// В браузере сохраняется только числовая метрика. Выгрузка в n8n запускается вручную.
+// Для экспорта события достаточно числовой метрики. Выгрузка в n8n запускается вручную.
 function emitMetric(value) {
   const data = {
     project: PROJECT,

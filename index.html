@@ -2,6 +2,7 @@
 <html lang="ru" data-release>
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cigtbbtmdphnqlntzfza.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'">
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Артём Демьянов — веб-портфолио / 10 проектов</title>
     <link rel="canonical" href="https://artemdemyanov.github.io/">
@@ -19,7 +20,7 @@
     <meta name="twitter:image" content="https://artemdemyanov.github.io/gallery/portfolio.jpg">
     <meta name="description" content="Десять интерактивных концептов. Открой сайт, собери 3D-модель, создай постер или выбери места в кинозале.">
     <link rel="icon" href="gallery/mark.svg" />
-    <link rel="stylesheet" href="gallery/index.css" />
+    <link rel="stylesheet" href="gallery/index.css?v=4" />
   </head>
   <body>
     <header>
@@ -82,8 +83,8 @@
         отдельно. Esc возвращает в каталог, если фокус на панели.
       </p>
       <p>
-        Все десять работ — авторские концепты с вымышленными данными. Иллюстрации для каталога, меню, афиши и путешествий созданы с помощью ИИ. Покупки, брони и билеты
-        сохраняются в браузере. Реальных списаний и отправки заявок нет.
+        Все десять работ — авторские концепты с вымышленными данными. Иллюстрации для каталога, меню, афиши и путешествий созданы с помощью ИИ. На сайте данные сохраняются в отдельном профиле каждого проекта. Используй вымышленные данные. Резервы действуют один час. Оплата и исполнение заказов отключены.</p>
+      <p>Кнопка с облаком открывает профиль. Чтобы продолжить с другого устройства, создай одноразовый код и введи его на том же сайте. Локальная копия с диска работает автономно.
       </p>
       <p>
         Чтобы увидеть пример автоматизации после действия, нажми «Сценарий» на
@@ -110,7 +111,7 @@
           →
         </button>
         <div class="spacer"></div>
-        <button id="share-case" title="Ссылка на проект" aria-label="Поделиться проектом"></button><button id="tip" class="on" aria-label="Показать или скрыть подсказку">
+        <button id="profile" type="button" aria-label="Профиль проекта" title="Профиль проекта" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 18a5 5 0 1 1 0-10 6 6 0 0 1 11.6 1.6A4.3 4.3 0 0 1 18 18H7Z"/><path d="m9 13 2 2 4-4"/></svg></button><button id="share-case" title="Ссылка на проект" aria-label="Поделиться проектом"></button><button id="tip" class="on" aria-label="Показать или скрыть подсказку">
           ?</button
         ><button id="flow">Сценарий</button><button id="toggle">Телефон</button
         ><a
@@ -125,7 +126,7 @@
       <div id="prompt"></div>
       <div id="frame"></div>
     </section>
-    <div class="copied" role="status" hidden></div><dialog id="copy-dialog"><button class="copy-close" aria-label="Закрыть">×</button><h2>Ссылка</h2><input readonly aria-label="Ссылка"></dialog><script src="gallery/projects.js"></script>
-    <script src="gallery/gallery.js"></script>
+    <div class="copied" role="status" hidden></div><dialog id="copy-dialog"><button class="copy-close" aria-label="Закрыть">×</button><h2>Ссылка</h2><input readonly aria-label="Ссылка"></dialog><script src="gallery/projects.js?v=4"></script>
+    <script src="gallery/gallery.js?v=4"></script>
   </body>
 </html>

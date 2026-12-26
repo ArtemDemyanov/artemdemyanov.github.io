@@ -131,7 +131,7 @@ function update() {
     : icon("SlidersHorizontal") + " Попробуй сдвинуть ползунок";
   $(".result").classList.toggle("good", good());
 }
-function act(a, v) {
+async function act(a, v) {
   let i = state.index,
     l = lessons[i];
   if (a === "lesson") {
@@ -151,8 +151,12 @@ function act(a, v) {
       $("#feedbackQuiz").textContent = "Пока не так. " + l[13];
       return;
     }
-    if (!state.done.includes(i)) state.done.push(i);
-    save(state);
+    if(cloud.live){
+      if(!await cloud.commit('answer',{lesson:i,answer:+v,level:state.values[i]}))return;
+    }else{
+      if (!state.done.includes(i)) state.done.push(i);
+      save(state);
+    }
     emitMetric(state.done.length);
     render();
     let next = lessons.findIndex((_, j) => !state.done.includes(j));
@@ -185,11 +189,11 @@ function act(a, v) {
       );
     show(
       "Сертификат",
-      `<form class="stack" id="cert">${field("Имя на сертификате", `<input name="name" required pattern=".*\\S.*" maxlength="60" value="${esc(state.student)}">`)}<button class="cta">Создать</button></form>`,
+      `<form class="stack" id="cert">${field("Псевдоним на сертификате", `<input name="name" required pattern=".*\\S.*" maxlength="60" value="${esc(state.student)}">`)}<button class="cta">Создать</button></form>`,
     );
   }
 }
-function submit(id, f) {
+async function submit(id, f) {
   if (id === "note") {
     state.notes[state.index] = f.note.trim();
     save(state);

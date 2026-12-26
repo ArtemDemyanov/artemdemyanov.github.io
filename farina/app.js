@@ -102,7 +102,7 @@ function list() {
       "Отключите фильтр или выберите другую категорию.",
     );
 }
-function act(a, v, w) {
+async function act(a, v, w) {
   let i = +v;
   if (a === "info")
     show(
@@ -128,6 +128,7 @@ function act(a, v, w) {
         rub(cost(i, Object.fromEntries(new FormData($("#dish"))))));
   }
   if (a === "qty") {
+    if(+w>0 && (state.items[i].qty>=30 ||count()>=50))return toast("До 30 порций блюда и 50 в заказе");
     state.items[i].qty += +w;
     state.items = state.items.filter((x) => x.qty > 0);
     save(state);
@@ -146,17 +147,17 @@ function act(a, v, w) {
     for (let d = 0; d < 3; d++)
       for (let m = 660; m <= 1290; m += 30) {
         const dt =
-          day(d) +
+          (cloud.live?new Date(Date.now()+10800000+d*86400000).toISOString().slice(0,10):day(d)) +
           "T" +
           String(Math.floor(m / 60)).padStart(2, "0") +
           ":" +
           String(m % 60).padStart(2, "0");
-        if (Date.parse(dt) > Date.now() + 1800000)
-          times.push(dateText(day(d)) + " · " + dt.slice(-5));
+        if (Date.parse(dt+(cloud.live?"+03:00":"")) > Date.now() + 1800000 && (cloud.inventory()[dt]||0)<10)
+          times.push([dt,dateText(dt.slice(0,10)) + " · " + dt.slice(-5)]);
       }
     show(
       "Самовывоз",
-      `<form class="stack" id="pickup"><p>Москва, Покровка, 18 · оплата при получении</p>${field("Время по местным часам", `<select name="time">${times.map((t) => "<option>" + t + "</option>").join("")}</select>`)}${field("Приборы", '<select name="sets">' + opts(["Без приборов", "1 комплект", "2 комплекта", "3 комплекта", "4 комплекта"], 1) + "</select>")}<div class="notice">Демо-заказ сохранится только здесь. Кухня не получит заявку.</div><button class="cta">Заказать · ${rub(total())}</button>${btn("cart", "Назад")}</form>`,
+      `<form class="stack" id="pickup"><p>Москва, Покровка, 18 · оплата при получении</p>${field("Время самовывоза", `<select name="time">${times.map(([v,t]) => '<option value="'+(cloud.live?v:t)+'">' + t + (cloud.live?' мск':'') + "</option>").join("")}</select>`)}${field("Приборы", '<select name="sets">' + opts(["Без приборов", "1 комплект", "2 комплекта", "3 комплекта", "4 комплекта"], 1) + "</select>")}<div class="notice">${cloud.live?'Демо-резерв на один час.':'Локальный демо-заказ.'} Кухня не получит заявку.</div><button class="cta">Заказать · ${rub(total())}</button>${btn("cart", "Назад")}</form>`,
     );
   }
   if (a === "again") {
@@ -165,13 +166,15 @@ function act(a, v, w) {
     render();
     act("cart");
   }
+  if (a === "cancelOrder" && cloud.live) return show("Отменить заказ?",'<div class="stack">'+btn("removeOrder:"+v,"Да, отменить","cta")+btn("orders","Назад","ghost")+'</div>')
+  if(a==="removeOrder" && cloud.live){if(await cloud.commit('cancel',{id:v})){render();act('orders')}return}
   if (a === "orders")
     show(
       "Мои заказы",
       state.orders
         .map(
           (o, j) =>
-            `<div class="stack cut"><h3>Заказ № ${o.id}</h3><b>${o.time} · Покровка, 18</b>${o.items.map((x) => `<p>${x.qty} × ${dishes[x.i][0]} · ${rub(x.qty * x.cost)}<br><small>${x.extras}</small></p>`).join("")}<small>Приборы × ${o.sets} · Демо</small><h3>Итого ${rub(o.total)}</h3><div class="spread">${btn("again:" + j, "Повторить", "ghost", count() ? 'disabled title="Сначала освободите корзину"' : "")}${btn("print", "Печать " + icon("Printer"))}</div></div>`,
+            `<div class="stack cut"><h3>Заказ № ${o.id}</h3><b>${o.time} · Покровка, 18</b>${o.items.map((x) => `<p>${x.qty} × ${dishes[x.i][0]} · ${rub(x.qty * x.cost)}<br><small>${x.extras}</small></p>`).join("")}<small>Приборы × ${o.sets} · ${cloud.titleOrder(o)}</small>${cloud.live?btn("cancelOrder:"+o.id,"Отменить заказ","ghost"):""}<h3>Итого ${rub(o.total)}</h3><div class="spread">${btn("again:" + j, "Повторить", "ghost", count() ? 'disabled title="Сначала освободите корзину"' : "")}${btn("print", "Печать " + icon("Printer"))}</div></div>`,
         )
         .join("") || empty("Здесь будут ваши заказы"),
     );
@@ -185,7 +188,7 @@ function cost(i, f) {
     )
   );
 }
-function submit(id, f) {
+async function submit(id, f) {
   if (id === "dish") {
     let i = +f.i,
       add = extras
@@ -193,6 +196,7 @@ function submit(id, f) {
         .map((x) => x[0])
         .join(", "),
       entry = state.items.find((x) => x.i === i && x.extras === add);
+    if(entry?.qty>=30 ||count()>=50)return toast("До 30 порций блюда и 50 в заказе");
     if (entry) entry.qty++;
     else state.items.push({ i, extras: add, qty: 1, cost: cost(i, f) });
     save(state);
@@ -200,6 +204,10 @@ function submit(id, f) {
     hide();
     toast("Добавлено в корзину · " + rub(total()));
   } else if (count()) {
+    if(cloud.live){
+      if(!await cloud.commit('place',{time:f.time,sets:+f.sets}))return;
+      emitMetric(state.orders[0].total);render();act("orders");return;
+    }
     state.orders.unshift({
       ...f,
       id: uid(),

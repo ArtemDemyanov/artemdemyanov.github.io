@@ -34,7 +34,8 @@ const nights = () =>
   Math.round((Date.parse(end) - Date.parse(start)) / 86400000);
 const free = (i) =>
   houses[i][3] >= guests &&
-  !state.trips.some((t) => t.i === i && start < t.end && end > t.start);
+  !state.trips.some((t) => (!t.until||t.until>Date.now())&&t.i === i && start < t.end && end > t.start) &&
+    !Object.keys(cloud.inventory()).some(k=>k.startsWith(i+'_')&&k.slice(2)>=start&&k.slice(2)<end);
 function render() {
   app.innerHTML = `<section class="hero" id="home"><div id="view"></div><header class="spread"><a class="brand row" href="#home"><svg width="51" height="42" viewBox="0 0 52 42" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 34 21 5l19 29M12 34 31 5l20 29M7 39h38"/></svg>СЕВЕР</a><nav class="row desk"><a href="#stay">Дома</a><a href="#rest">Впечатления</a><a href="#faq">Вопросы</a></nav>${btn("trips", icon("Bookmark") + " Мои поездки", "my")}</header>
  <div class="motto"><div class="eyebrow">${icon("MapPin", 16)} Озёрный край · Альпы</div><h1>Время замедлиться</h1><p>Три дома на берегу озера. Только лес, вода и вы.</p></div>
@@ -65,9 +66,14 @@ function render() {
    )}</section><footer class="spread"><b>СЕВЕР</b><a href="#home">Наверх ↑</a></footer>`;
   const f = $("#search");
   f.guests.options[0].remove();
+  if(cloud.live){
+    const today=new Date(Date.now()+10800000).toISOString().slice(0,10)
+    f.start.min=today; f.start.max=day(365,today); f.end.max=day(30,start)
+  }
   f.start.onchange = () => {
     if (!f.start.value) return;
     f.end.min = day(1, f.start.value);
+    if(cloud.live){ f.end.max=day(30,f.start.value); if(f.end.value>f.end.max)f.end.value=day(2,f.start.value) }
     if (f.end.value <= f.start.value) f.end.value = day(2, f.start.value);
   };
   scenery();
@@ -85,8 +91,9 @@ function results() {
   $("#stay").innerHTML =
     `<div class="spread wrap"><h2>Наши дома</h2><div>${dateText(start)} — ${dateText(end)} · гостей ${guests} &nbsp; ${btn("jump:home", "Изменить", "ghost")}</div></div><div class="three">${houses.map(([name, p, , max, price], i) => `<article>${img("nord" + p, name)}<div class="spread"><h3>${name}</h3><span>до ${max} чел.</span></div><div class="spread"><span>${rub(price)} / ночь</span>${btn("house:" + i, free(i) ? "Подробнее ↗" : max < guests ? "Мало мест" : "Занято", "ghost", free(i) ? "" : "disabled")}</div></article>`).join("")}</div>${houses.some((_, i) => free(i)) ? "" : empty("На эти даты нет свободных домов", "Измените даты или число гостей в поиске.")}`;
 }
-function submit(id, f) {
+async function submit(id, f) {
   if (id === "search") {
+    if(cloud.live && Date.parse(f.end)-Date.parse(f.start)>30*86400000)return toast('Выбери до 30 ночей в ближайшие 12 месяцев');
     start = f.start;
     end = f.end;
     guests = +f.guests;
@@ -104,13 +111,17 @@ function submit(id, f) {
     total: nights() * houses[selected][4] + (f.spa ? 3000 : 0),
     id: uid(),
   };
+  if(cloud.live){
+    if(!await cloud.commit('place',{i:selected,start,end,guests,spa:!!f.spa}))return;
+    emitMetric(state.trips[0].total);results();act('trips');return;
+  }
   state.trips.unshift(trip);
   save(state);
   emitMetric(trip.total);
   results();
   act("trips");
 }
-function act(a, v) {
+async function act(a, v) {
   if (a === "slide") {
     slide = (slide + Number(v) + 3) % 3;
     scenery();
@@ -121,7 +132,7 @@ function act(a, v) {
       total = price * nights();
     show(
       "Дом «" + name + "»",
-      `<form id="book" class="stack"><div class="photos">${img("nord" + p, name)}${img("nord" + inside, "Интерьер")}</div><p>${copy}</p><div class="spread cut"><b>${dateText(start)} — ${dateText(end)}</b>${guests} гост. · ночей ${nights()}</div><label class="check"><input type="checkbox" name="spa"> Баня на двоих, 2 часа (+3 000 ₽)</label><div class="spread"><b>К оплате при заезде</b><h3 id="cost">${rub(total)}</h3></div><p class="notice">Демонстрационная бронь останется в этом браузере. Без списаний.</p><button class="cta">Забронировать</button></form>`,
+      `<form id="book" class="stack"><div class="photos">${img("nord" + p, name)}${img("nord" + inside, "Интерьер")}</div><p>${copy}</p><div class="spread cut"><b>${dateText(start)} — ${dateText(end)}</b>${guests} гост. · ночей ${nights()}</div><label class="check"><input type="checkbox" name="spa"> Баня на двоих, 2 часа (+3 000 ₽)</label><div class="spread"><b>К оплате при заезде</b><h3 id="cost">${rub(total)}</h3></div><p class="notice">${cloud.live?'Демо-резерв на сервере действует один час. Без списаний.':'Демо-бронирование на этом устройстве.'}</p><button class="cta">Забронировать</button></form>`,
       "large",
     );
     $("#book").spa.onchange = (e) =>
@@ -134,7 +145,7 @@ function act(a, v) {
         ? state.trips
             .map(
               (t) =>
-                `<div class="stack cut"><h3>${houses[t.i][0]} · ${rub(t.total)}</h3><p>${dateText(t.start, true)} — ${dateText(t.end, true)}<br>Гостей ${t.guests}${t.spa ? " · Баня включена" : ""} · Демо № ${t.id}</p><div class="spread">${btn("cal:" + t.id, icon("CalendarPlus") + " В календарь", "ghost")}${btn("cancel:" + t.id, "Отменить", "danger")}</div></div>`,
+                `<div class="stack cut"><h3>${houses[t.i][0]} · ${rub(t.total)}</h3><p>${dateText(t.start, true)} — ${dateText(t.end, true)}<br>Гостей ${t.guests}${t.spa ? " · Баня включена" : ""} · ${cloud.titleOrder(t)} № ${t.id}</p><div class="spread">${btn("cal:" + t.id, icon("CalendarPlus") + " В календарь", "ghost")}${btn("cancel:" + t.id, "Отменить", "danger")}</div></div>`,
             )
             .join("")
         : empty("Здесь появятся бронирования", "Выберите дом и даты заезда."),
@@ -145,6 +156,7 @@ function act(a, v) {
       `<div class="stack"><p>Дом станет доступен для новых поездок.</p>${btn("remove:" + v, "Да, отменить", "cta")}${btn("trips", "Назад")}</div>`,
     );
   if (a === "remove") {
+    if(cloud.live){if(await cloud.commit('cancel',{id:v})){results();act('trips')}return}
     state.trips = state.trips.filter((t) => t.id !== v);
     save(state);
     results();

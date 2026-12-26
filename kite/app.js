@@ -156,7 +156,7 @@ function act(a, v) {
       state.log
         .map(
           (x) =>
-            `<div class="cut"><b>${esc(x.text)}</b><p class="muted sm">${x.time}</p></div>`,
+            `<div class="cut"><b>${esc(x.text)}</b><p class="muted sm">${esc(x.time)}</p></div>`,
         )
         .join("") ||
         empty(

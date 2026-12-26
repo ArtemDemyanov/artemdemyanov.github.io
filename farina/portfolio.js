@@ -21,3 +21,5 @@
     }catch(error){if(error.name!=='AbortError'){panel.showModal();panel.querySelector('input').select()}}
   }
 })()
+
+;cloud.mount()

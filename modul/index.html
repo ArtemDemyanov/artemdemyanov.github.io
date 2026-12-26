@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="ru">
   <head>
-    <meta charset="utf-8" />
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cigtbbtmdphnqlntzfza.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <title>MODUL — Конструктор мебели</title>
@@ -21,7 +22,7 @@
     <meta name="description" content="Для мастерской модульной мебели MODUL. Покупатель меняет габариты, отделку и расположение дверец на модели. Конфигуратор обновляет смету и формирует спецификацию.">
     <meta name="theme-color" content="#2853e8" />
     <link rel="icon" href="icon.svg" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=4" />
   </head>
   <body>
 <div class="pf-bar"><a class="pf-back" href="https://artemdemyanov.github.io/"><svg viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>Портфолио</a>
@@ -33,11 +34,12 @@
     <noscript>Для работы приложения включи JavaScript.</noscript>
     <script src="assets/three.min.js"></script>
     <script src="workflows/rule.js"></script>
-    <script src="ui.js"></script>
-    <script src="app.js"></script>
+    <script src="ui.js?v=4"></script>
+    <script src="cloud.js?v=4"></script>
+    <script src="app.js?v=4"></script>
   <dialog id="portfolio-info" aria-label="О проекте"><button type="button" aria-label="Закрыть описание">×</button>
  <div class="pf-over">Концепт 10 · MODUL</div><h2>Для мастерской модульной мебели MODUL</h2><p>Покупатель меняет габариты, отделку и расположение дверец на модели. Конфигуратор обновляет смету и формирует спецификацию.</p>
  <p class="pf-credit">Модель строится в реальном времени на Three.js. Размеры и цены демонстрационные.</p>
- <p class="pf-credit">Демонстрационная работа Артёма Демьянова. Данные остаются в браузере. Внешние заявки и платежи отключены.</p>
- <label>Ссылка на проект<input readonly value="https://artemdemyanov.github.io/modul/"></label></dialog><script src="portfolio.js"></script></body>
+ <p class="pf-credit">Демонстрационная работа Артёма Демьянова. На сайте тестовые данные сохраняются в гостевом профиле. Доступ со второго устройства можно подключить по одноразовому коду. В локальной версии данные остаются на устройстве. Внешние заявки и платежи отключены.</p>
+ <label>Ссылка на проект<input readonly value="https://artemdemyanov.github.io/modul/"></label></dialog><script src="portfolio.js?v=4"></script></body>
 </html>

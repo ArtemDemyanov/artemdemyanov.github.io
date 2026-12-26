@@ -63,7 +63,8 @@ let state = loadData({ tickets: [], saved: [] }),
   picked = [];
 const base = day(1),
   date = () => day(d, base),
-  slot = (i) => times[(i + d + 3) % 6],
+  dayNo = (j) => cloud.live ? Date.parse(day(j,base))/86400000 : j,
+  slot = (i) => times[(i + dayNo(d) + 3) % 6],
   key = () => date() + "_" + film + "_" + slot(film);
 function render() {
   let [title, id, genre, country, min, desc] = films[hero];
@@ -99,8 +100,9 @@ const seatName = (i) =>
   Math.floor(i / 10) + 1 + " ряд, место " + ((i % 10) + 1);
 const cost = (i) => (i >= 40 ? 750 : 500);
 const locked = (i) =>
-  (i * 7 + film * 2 + d * 3) % 17 < 4 ||
-  state.tickets.some((t) => t.key === key() && t.picked.includes(i));
+  (i * 7 + film * 2 + dayNo(d) * 3) % 17 < 4 ||
+  !!cloud.inventory()[key()+"_"+i] ||
+  state.tickets.some((t) => (!t.until || t.until>Date.now())&&t.key === key() && t.picked.includes(i));
 function seats() {
   show(
     films[film][0],
@@ -117,7 +119,7 @@ function seats() {
       )
       .join(
         "",
-      )}</div><div class="wrap legend"><span>□ 500 ₽</span><span>◇ 750 ₽</span><span class="muted">■ Занято</span><span class="link">■ Выбрано</span></div><div id="selection" class="sm"></div><small class="muted">До 6 мест. Демо-билет без оплаты и доступа в кинотеатр.</small>${btn("confirm", "Выбери места", "cta", 'id="confirm" disabled')}</div>`,
+      )}</div><div class="wrap legend"><span>□ 500 ₽</span><span>◇ 750 ₽</span><span class="muted">■ Занято</span><span class="link">■ Выбрано</span></div><div id="selection" class="sm"></div><small class="muted">До 6 мест. ${cloud.live?"Резерв на один час. ":""}Демо-билет без оплаты и доступа в кинотеатр.</small>${btn("confirm", "Выбери места", "cta", 'id="confirm" disabled')}</div>`,
   );
   update();
 }
@@ -133,7 +135,7 @@ function update() {
     el.disabled = locked(i) || (picked.length === 6 && !picked.includes(i));
   });
 }
-function act(a, v, w) {
+async function act(a, v, w) {
   let i = +v;
   if (a === "prev" || a === "next") {
     hero = (hero + (a === "next" ? 1 : 5)) % 6;
@@ -162,7 +164,7 @@ function act(a, v, w) {
         .map((j) =>
           btn(
             "book:" + i + ":" + j,
-            dateText(day(j, base)) + " · " + times[(i + j + 3) % 6],
+            dateText(day(j, base)) + " · " + times[(i + dayNo(j) + 3) % 6],
             "ghost",
           ),
         )
@@ -187,6 +189,10 @@ function act(a, v, w) {
     update();
   }
   if (a === "confirm" && picked.length && !picked.some(locked)) {
+    if(cloud.live){
+      if(!await cloud.commit('place',{i:film,date:date(),picked}))return;
+      emitMetric(picked.length);picked=[];act("tickets");return;
+    }
     state.tickets.unshift({
       key: key(),
       id: uid(),
@@ -206,7 +212,7 @@ function act(a, v, w) {
       state.tickets
         .map(
           (t, j) =>
-            `<div class="ticket stack"><small>СЕАНС · ДЕМО &nbsp; / &nbsp; № ${t.id}</small><h3>${films[t.i][0]}</h3><b>${dateText(t.date, true)} · ${t.time} · Зал ${1 + (t.i % 2)}</b><small>Киноцентр «Вектор» · Садовая, 12</small>${seatSheet(t)}<p>${t.picked.map(seatName).join("<br>")}</p><div class="spread"><b>${rub(sum(t.picked, cost))}</b>${btn("revoke:" + j, "Вернуть места")}${ib("print", "Printer", "Распечатать билеты")}</div></div>`,
+            `<div class="ticket stack"><small>СЕАНС · ${cloud.titleOrder(t)} &nbsp; / &nbsp; № ${t.id}</small><h3>${films[t.i][0]}</h3><b>${dateText(t.date, true)} · ${t.time} · Зал ${1 + (t.i % 2)}</b><small>Киноцентр «Вектор» · Садовая, 12</small>${seatSheet(t)}<p>${t.picked.map(seatName).join("<br>")}</p><div class="spread"><b>${rub(sum(t.picked, cost))}</b>${btn("revoke:" + j, "Вернуть места")}${ib("print", "Printer", "Распечатать билеты")}</div></div>`,
         )
         .join("") ||
         empty("У тебя пока нет билетов", "Выбери сеанс в расписании."),
@@ -217,6 +223,7 @@ function act(a, v, w) {
       btn("remove:" + i, "Да, вернуть билет", "cta wide"),
     );
   if (a === "remove") {
+    if(cloud.live){if(await cloud.commit('cancel',{id:state.tickets[i].id}))act("tickets");return}
     state.tickets.splice(i, 1);
     save(state);
     act("tickets");
