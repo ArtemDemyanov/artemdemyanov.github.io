@@ -781,3 +781,15 @@ button.db-float{position:fixed;right:12px;bottom:16px;background:#1f2021;color:#
 @media(max-width:500px){.pf-bar .pf-right{gap:4px}.pf-bar button.db-switch{justify-content:center;min-width:34px}.pf-bar{padding-inline:7px}.pf-bar .pf-about:before{display:none}}
 @media(max-width:349px){.pf-bar .pf-right{gap:0}.pf-bar{gap:3px}.pf-bar .pf-back{gap:3px}.pf-bar .pf-about{font-size:11px}.pf-bar .pf-back svg{width:14px}}
 @media print{.db-switch,.db-progress,.db-panel{display:none!important}}
+
+.db-panel .auth-summary{padding:10px 14px;background:#f4f6f7;border-radius:12px;display:grid;gap:4px;font-size:14px;color:#35404b}
+.db-panel .auth-summary>div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.db-panel .auth-summary b{font-weight:650;color:#101820}
+.db-panel button.plain{background:white;border:1px solid #d3d9df}
+.db-panel button.desk-link{background:#d7f0e2;color:#144935}
+.db-panel #db-recovery{font-size:clamp(16px,4vw,20px);line-height:1.55;white-space:normal;word-spacing:.2em;padding:12px 16px}
+.db-panel .db-order{padding:15px;display:grid;gap:9px;border:1px solid #dce1e5;border-radius:13px;font:500 14px/1.45 var(--body);background:white;margin:0}
+.db-panel .db-event{padding:0 0 11px;margin:0;display:block;font:450 14px/1.5 var(--body);border-bottom:1px solid #e3e5e8;color:#242b33}
+.db-panel .db-event b{font-weight:600}
+.db-panel[aria-busy=true] .db-body{cursor:progress}
+.db-panel .db-head{border-bottom-color:#ddd}

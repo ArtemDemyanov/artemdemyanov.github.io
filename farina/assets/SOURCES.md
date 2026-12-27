@@ -23,3 +23,5 @@
 - food4.webp
 - food5.webp
 - food6.webp
+
+[SimpleWebAuthn Browser 13.3.0](https://simplewebauthn.dev/) · MIT, локальная копия лицензии в passkey-LICENSE.txt.

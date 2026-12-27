@@ -21,3 +21,5 @@
 - run5.webp
 - run7.webp
 - run9.webp
+
+[SimpleWebAuthn Browser 13.3.0](https://simplewebauthn.dev/) · MIT, локальная копия лицензии в passkey-LICENSE.txt.

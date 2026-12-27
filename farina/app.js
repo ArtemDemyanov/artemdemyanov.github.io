@@ -174,7 +174,7 @@ async function act(a, v, w) {
       state.orders
         .map(
           (o, j) =>
-            `<div class="stack cut"><h3>Заказ № ${o.id}</h3><b>${o.time} · Покровка, 18</b>${o.items.map((x) => `<p>${x.qty} × ${dishes[x.i][0]} · ${rub(x.qty * x.cost)}<br><small>${x.extras}</small></p>`).join("")}<small>Приборы × ${o.sets} · ${cloud.titleOrder(o)}</small>${cloud.live?btn("cancelOrder:"+o.id,"Отменить заказ","ghost"):""}<h3>Итого ${rub(o.total)}</h3><div class="spread">${btn("again:" + j, "Повторить", "ghost", count() ? 'disabled title="Сначала освободите корзину"' : "")}${btn("print", "Печать " + icon("Printer"))}</div></div>`,
+            `<div class="stack cut"><h3>Заказ № ${o.id}</h3><b>${o.time} · Покровка, 18</b>${o.items.map((x) => `<p>${x.qty} × ${dishes[x.i][0]} · ${rub(x.qty * x.cost)}<br><small>${x.extras}</small></p>`).join("")}<small>Приборы × ${o.sets} · ${cloud.titleOrder(o)}</small>${cloud.live&&cloud.canCancel(o)?btn("cancelOrder:"+o.id,o.status?"Скрыть":"Отменить заказ","ghost"):""}<h3>Итого ${rub(o.total)}</h3><div class="spread">${btn("again:" + j, "Повторить", "ghost", count() ? 'disabled title="Сначала освободите корзину"' : "")}${btn("print", "Печать " + icon("Printer"))}</div></div>`,
         )
         .join("") || empty("Здесь будут ваши заказы"),
     );

@@ -197,7 +197,7 @@ async function act(a, v, w) {
       state.orders
         .map(
           (o) =>
-            `<div class="stack cut"><h3>№ ${o.id} · ${rub(o.total)}</h3>${o.items.join("<br>")}<small>${o.city} · до ${o.date} · ${cloud.titleOrder(o)}</small>${cloud.live?btn("cancelOrder:"+o.id,"Отменить заказ","ghost"):""}</div>`,
+            `<div class="stack cut"><h3>№ ${o.id} · ${rub(o.total)}</h3>${o.items.join("<br>")}<small>${o.city} · до ${o.date} · ${cloud.titleOrder(o)}</small>${cloud.live&&cloud.canCancel(o)?btn("cancelOrder:"+o.id,o.status?"Скрыть":"Отменить заказ","ghost"):""}</div>`,
         )
         .join("") || empty("Заказов ещё нет"),
     );

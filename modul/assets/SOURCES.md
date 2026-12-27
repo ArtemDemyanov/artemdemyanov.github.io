@@ -12,3 +12,5 @@
 - [unbounded-cyrillic.woff2](https://cdn.jsdelivr.net/npm/@fontsource-variable/unbounded/files/unbounded-cyrillic-wght-normal.woff2)
 - [unbounded-LICENSE.txt](https://cdn.jsdelivr.net/npm/@fontsource-variable/unbounded/LICENSE)
 Интерфейс использует программную графику.
+
+[SimpleWebAuthn Browser 13.3.0](https://simplewebauthn.dev/) · MIT, локальная копия лицензии в passkey-LICENSE.txt.

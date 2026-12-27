@@ -145,7 +145,7 @@ async function act(a, v) {
         ? state.trips
             .map(
               (t) =>
-                `<div class="stack cut"><h3>${houses[t.i][0]} · ${rub(t.total)}</h3><p>${dateText(t.start, true)} — ${dateText(t.end, true)}<br>Гостей ${t.guests}${t.spa ? " · Баня включена" : ""} · ${cloud.titleOrder(t)} № ${t.id}</p><div class="spread">${btn("cal:" + t.id, icon("CalendarPlus") + " В календарь", "ghost")}${btn("cancel:" + t.id, "Отменить", "danger")}</div></div>`,
+                `<div class="stack cut"><h3>${houses[t.i][0]} · ${rub(t.total)}</h3><p>${dateText(t.start, true)} — ${dateText(t.end, true)}<br>Гостей ${t.guests}${t.spa ? " · Баня включена" : ""} · ${cloud.titleOrder(t)} № ${t.id}</p><div class="spread">${btn("cal:" + t.id, icon("CalendarPlus") + " В календарь", "ghost")}${cloud.canCancel(t)?btn("cancel:" + t.id, t.status?"Скрыть":"Отменить", "danger"):""}</div></div>`,
             )
             .join("")
         : empty("Здесь появятся бронирования", "Выберите дом и даты заезда."),

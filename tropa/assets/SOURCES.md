@@ -14,3 +14,5 @@
 - hike0.webp
 - hike11.webp
 - hike4.webp
+
+[SimpleWebAuthn Browser 13.3.0](https://simplewebauthn.dev/) · MIT, локальная копия лицензии в passkey-LICENSE.txt.

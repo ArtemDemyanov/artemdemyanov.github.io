@@ -212,7 +212,7 @@ async function act(a, v, w) {
       state.tickets
         .map(
           (t, j) =>
-            `<div class="ticket stack"><small>СЕАНС · ${cloud.titleOrder(t)} &nbsp; / &nbsp; № ${t.id}</small><h3>${films[t.i][0]}</h3><b>${dateText(t.date, true)} · ${t.time} · Зал ${1 + (t.i % 2)}</b><small>Киноцентр «Вектор» · Садовая, 12</small>${seatSheet(t)}<p>${t.picked.map(seatName).join("<br>")}</p><div class="spread"><b>${rub(sum(t.picked, cost))}</b>${btn("revoke:" + j, "Вернуть места")}${ib("print", "Printer", "Распечатать билеты")}</div></div>`,
+            `<div class="ticket stack"><small>СЕАНС · ${cloud.titleOrder(t)} &nbsp; / &nbsp; № ${t.id}</small><h3>${films[t.i][0]}</h3><b>${dateText(t.date, true)} · ${t.time} · Зал ${1 + (t.i % 2)}</b><small>Киноцентр «Вектор» · Садовая, 12</small>${seatSheet(t)}<p>${t.picked.map(seatName).join("<br>")}</p><div class="spread"><b>${rub(sum(t.picked, cost))}</b>${cloud.canCancel(t)?btn("revoke:" + j, t.status?"Скрыть":"Вернуть места"):""}${ib("print", "Printer", "Распечатать билеты")}</div></div>`,
         )
         .join("") ||
         empty("У тебя пока нет билетов", "Выбери сеанс в расписании."),

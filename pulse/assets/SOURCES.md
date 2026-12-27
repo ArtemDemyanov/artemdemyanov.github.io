@@ -7,3 +7,5 @@
 - [onest-cyrillic.woff2](https://cdn.jsdelivr.net/npm/@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2)
 - [onest-LICENSE.txt](https://cdn.jsdelivr.net/npm/@fontsource-variable/onest/LICENSE)
 Интерфейс использует программную графику.
+
+[SimpleWebAuthn Browser 13.3.0](https://simplewebauthn.dev/) · MIT, локальная копия лицензии в passkey-LICENSE.txt.
